@@ -63,6 +63,13 @@ def test_compress(tmp_path, crx_sample, rnx_bytes, input_suffix, compression, ex
     assert clean(decompress(converted)) == clean(rnx_bytes)
 
 
+@pytest.mark.parametrize('input_suffix', ['.crx.gz', '.crx.bz2', '.crx.Z', '.crx.zip'])
+def test_compress_already_compressed(crx_sample, input_suffix):
+    sample_path = crx_sample.with_suffix(input_suffix)
+    assert compress(sample_path) == sample_path.read_bytes()
+    assert compress(sample_path.read_bytes()) == sample_path.read_bytes()
+
+
 @pytest.mark.parametrize(
     'input_suffix',
     ['.rnx', '.RNX', '.21n']

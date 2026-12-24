@@ -192,6 +192,8 @@ def compress(content: Union[Path, str, bytes], *, compression: str = 'gz',
         content = Path(content).read_bytes()
     elif not isinstance(content, bytes):
         raise ValueError('input must be either a path or a binary string')
+    if _is_compressed(content[:2]):
+        return content
     return _compress(content, compression, skip_strange_epochs, reinit_every_nth)[1]
 
 
@@ -309,6 +311,11 @@ def _is_zip(magic_bytes: bytes) -> bool:
 
 def _is_bz2(magic_bytes: bytes) -> bool:
     return magic_bytes == b'\x42\x5A'
+
+
+def _is_compressed(magic_bytes: bytes) -> bool:
+    return (_is_lzw(magic_bytes) or _is_gz(magic_bytes)
+            or _is_zip(magic_bytes) or _is_bz2(magic_bytes))
 
 
 def _decompress(txt: bytes, skip_strange_epochs: bool, strict: bool) -> (bool, bytes):
